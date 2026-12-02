@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gabès — pollution and its impacts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,560;0,6..72,650;1,6..72,450&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="panel">
+        <div class="inkbar" aria-hidden="true"></div>
+        <header class="mast">
+          <svg class="horizon" viewBox="0 0 360 72" fill="none" aria-hidden="true">
+            <path d="M0 58h118c22 0 30-16 58-16h184" stroke="currentColor" stroke-width="1.15" />
+            <path d="M22 58V36" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M22 38C12 33 5 24 8 16M22 38C15 27 16 15 22 9M22 38C29 27 28 15 22 9M22 38C32 33 39 24 36 16" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+            <path d="M46 58V40" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+            <path d="M46 42C38 38 33 31 35 25M46 42C41 34 42 26 46 21M46 42C51 34 50 26 46 21M46 42C54 38 59 31 57 25" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+            <path d="M68 58V33" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M68 36C56 30 48 20 52 11M68 36C60 23 61 12 68 6M68 36C76 23 75 12 68 6M68 36C80 30 88 20 84 11" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" />
+            <path d="M96 58V42" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M96 44C89 40 85 34 87 29M96 44C92 37 93 30 96 26M96 44C100 37 99 30 96 26M96 44C103 40 107 34 105 29" stroke="currentColor" stroke-width="1" stroke-linecap="round" />
+            <rect x="214" y="34" width="8" height="24" stroke="currentColor" stroke-width="1.15" />
+            <rect x="230" y="16" width="9" height="42" stroke="currentColor" stroke-width="1.15" />
+            <rect x="248" y="30" width="7" height="28" stroke="currentColor" stroke-width="1.15" />
+            <path d="M234 16c6-9 16-8 24-14" stroke="#8c2e1c" stroke-width="1.25" stroke-linecap="round" />
+            <path d="M235 14c10-8 24-9 38-16" stroke="#8c2e1c" stroke-width="0.9" stroke-linecap="round" opacity="0.75" />
+            <path d="M156 64h92" stroke="#8c2e1c" stroke-width="1" stroke-dasharray="1.5 3" />
+            <path d="M170 68h64" stroke="#8c2e1c" stroke-width="0.8" stroke-dasharray="1 3.5" opacity="0.7" />
+          </svg>
+          <p class="kicker"><span lang="ar">ولاية قابس</span><i></i>Gabès governorate</p>
+          <h1>Pollution and its <em>impacts</em></h1>
+          <p id="intro" class="intro"></p>
+        </header>
+        <div id="themes" class="themes" role="tablist" aria-label="Impact theme"></div>
+        <p id="theme-text" class="theme-text"></p>
+        <div class="legend" id="legend"></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="toggle-sites" checked /> Pollution sites</label>
+          <label><input type="checkbox" id="toggle-places" checked /> Towns</label>
+        </div>
+        <ol id="list" class="list"></ol>
+        <section id="detail" class="detail" hidden></section>
+        <footer id="sources"></footer>
+      </aside>
+      <main id="map"></main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

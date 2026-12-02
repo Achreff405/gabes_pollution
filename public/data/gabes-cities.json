@@ -1,0 +1,122 @@
+[
+  {
+    "id": "city-n1561079549",
+    "name_en": "Oudhref",
+    "name_fr": "Oudhref",
+    "name_ar": "وذرف",
+    "place": "town",
+    "lon": 9.9677051,
+    "lat": 33.9840486,
+    "delegation": "delegation-5162"
+  },
+  {
+    "id": "city-n1996259768",
+    "name_en": "Dkhilet Toujane",
+    "name_fr": "Dkhilet Toujane",
+    "name_ar": "دخيلة توجان",
+    "place": "town",
+    "lon": 10.2025764,
+    "lat": 33.4352272,
+    "delegation": "delegation-5161"
+  },
+  {
+    "id": "city-n2202008629",
+    "name_en": "Bouchamma",
+    "name_fr": "Bouchemma",
+    "name_ar": "بوشمة",
+    "place": "town",
+    "lon": 10.0624148,
+    "lat": 33.9047245,
+    "delegation": "delegation-5152"
+  },
+  {
+    "id": "city-n2203045897",
+    "name_en": "Ghannouch",
+    "name_fr": "Ghannouch",
+    "name_ar": "غنوش",
+    "place": "town",
+    "lon": 10.0650345,
+    "lat": 33.939816,
+    "delegation": "delegation-5154"
+  },
+  {
+    "id": "city-n2210337832",
+    "name_en": "Kettena",
+    "name_fr": "Kettena",
+    "name_ar": "كتانة",
+    "place": "village",
+    "lon": 10.2041218,
+    "lat": 33.7595888,
+    "delegation": "delegation-5160"
+  },
+  {
+    "id": "city-n2657639395",
+    "name_en": "Zarat",
+    "name_fr": "Zarat",
+    "name_ar": "الزارات",
+    "place": "village",
+    "lon": 10.3484979,
+    "lat": 33.6654603,
+    "delegation": "delegation-5160"
+  },
+  {
+    "id": "city-n287544603",
+    "name_en": "Gabes",
+    "name_fr": "Gabès",
+    "name_ar": "قابس",
+    "place": "city",
+    "lon": 10.10044,
+    "lat": 33.8878082,
+    "delegation": "delegation-5151"
+  },
+  {
+    "id": "city-n2878572712",
+    "name_en": "Menzel El Habib",
+    "name_fr": "Menzel El Habib",
+    "name_ar": "منزل الحبيب",
+    "place": "village",
+    "lon": 9.5984897,
+    "lat": 34.2299234,
+    "delegation": "delegation-5156"
+  },
+  {
+    "id": "city-n298020344",
+    "name_en": "El Hamma",
+    "name_fr": "El Hamma",
+    "name_ar": "الحامة",
+    "place": "town",
+    "lon": 9.7997111,
+    "lat": 33.8894378,
+    "delegation": "delegation-5157"
+  },
+  {
+    "id": "city-n352752197",
+    "name_en": "New Matmata",
+    "name_fr": "Nouvelle Matmata",
+    "name_ar": "مطماطة الجديدة",
+    "place": "town",
+    "lon": 10.0144336,
+    "lat": 33.6688822,
+    "delegation": "delegation-5159"
+  },
+  {
+    "id": "city-n352839775",
+    "name_en": "Mareth",
+    "name_fr": "Mareth",
+    "name_ar": "مارث",
+    "place": "town",
+    "lon": 10.2882317,
+    "lat": 33.617159,
+    "delegation": "delegation-5160"
+  },
+  {
+    "id": "city-n559400503",
+    "name_en": "Métouia",
+    "name_fr": "Métouia",
+    "name_ar": "المطوية",
+    "place": "village",
+    "lon": 10.0014342,
+    "lat": 33.9589064,
+    "delegation": "delegation-5155"
+  }
+]

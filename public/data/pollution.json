@@ -1,0 +1,158 @@
+{
+  "about": "Working map of pollution pressure in the Gabès governorate. Delegation scores are a qualitative index for this map: they follow where published accounts place industrial pressure, and they are not measurements from a monitoring network. Replace any score or site with your own data. Quantities in the site notes are copied from the cited public sources.",
+  "themes": [
+    {
+      "id": "overall",
+      "label": "Overall pressure",
+      "text": "Where the chemical industry, the gulf, and the coastal oasis meet."
+    },
+    {
+      "id": "air",
+      "label": "Air",
+      "text": "Gas and dust from the Ghannouch chemical plants, strongest on the coast beside the complex."
+    },
+    {
+      "id": "sea",
+      "label": "Sea and fishing",
+      "text": "Phosphogypsum and acidic water discharged into the Gulf of Gabès, and the fisheries that depend on it."
+    },
+    {
+      "id": "oasis",
+      "label": "Oasis and soil",
+      "text": "The coastal palm oasis of Gabès, squeezed by industry, the city, and soil and water degradation."
+    },
+    {
+      "id": "health",
+      "label": "Health",
+      "text": "Respiratory exposure in the towns closest to the plants. Inland delegations are scored lower because the published record concentrates on the coast."
+    }
+  ],
+  "delegations": {
+    "delegation-5154": {
+      "scores": { "overall": 4, "air": 4, "sea": 4, "oasis": 3, "health": 4 },
+      "note": "Ghannouch holds the Groupe Chimique Tunisien complex. Sulphuric acid, phosphoric acid and fertiliser plants sit on the shore, and the phosphogypsum outfall leaves from this coast."
+    },
+    "delegation-5155": {
+      "scores": { "overall": 3, "air": 3, "sea": 3, "oasis": 2, "health": 3 },
+      "note": "El Metouia is the next coastal delegation north of the plants, inside the air and marine plume described for the gulf."
+    },
+    "delegation-5151": {
+      "scores": { "overall": 4, "air": 3, "sea": 3, "oasis": 4, "health": 3 },
+      "note": "Gabès Ville sits directly south of the complex, inside the coastal oasis. The commercial port and the city share this short stretch of shore."
+    },
+    "delegation-5153": {
+      "scores": { "overall": 3, "air": 2, "sea": 3, "oasis": 4, "health": 2 },
+      "note": "Gabès Sud carries much of the coastal palm grove (Chenini and the southern oasis) and a long shore still reached by material leaving the gulf outfall."
+    },
+    "delegation-5152": {
+      "scores": { "overall": 3, "air": 2, "sea": 1, "oasis": 3, "health": 2 },
+      "note": "Gabès Ouest is the inland edge of the city and the oasis, farther from the outfall but still inside the urban-industrial belt."
+    },
+    "delegation-5160": {
+      "scores": { "overall": 2, "air": 1, "sea": 3, "oasis": 2, "health": 1 },
+      "note": "Mareth is the southern coastal delegation. Fishing towns such as Zarat face the same gulf, with less direct exposure to the plant stacks."
+    },
+    "delegation-5162": {
+      "scores": { "overall": 2, "air": 1, "sea": 1, "oasis": 2, "health": 1 },
+      "note": "Oudhref is inland, near the Mkhacherma area named in the official project to store phosphogypsum on land instead of discharging it at sea. The land dump is a proposed site, not an operating one in that project sheet."
+    },
+    "delegation-5157": {
+      "scores": { "overall": 1, "air": 1, "sea": 0, "oasis": 2, "health": 1 },
+      "note": "El Hamma is an inland oasis and hot-spring town. It is outside the coastal discharge, with its own water and agriculture pressures."
+    },
+    "delegation-5156": {
+      "scores": { "overall": 1, "air": 1, "sea": 0, "oasis": 1, "health": 1 },
+      "note": "Menzel El Habib is inland and north. Published accounts of the chemical complex do not place the main pressure here."
+    },
+    "delegation-5163": {
+      "scores": { "overall": 1, "air": 1, "sea": 0, "oasis": 1, "health": 1 },
+      "note": "Habib Thameur Bouatouch covers a large inland west. It is scored low because the documented industrial load is coastal."
+    },
+    "delegation-5159": {
+      "scores": { "overall": 1, "air": 1, "sea": 0, "oasis": 1, "health": 1 },
+      "note": "Nouvelle Matmata sits on the road toward the mountains, away from the plant and the outfall."
+    },
+    "delegation-5161": {
+      "scores": { "overall": 1, "air": 0, "sea": 1, "oasis": 1, "health": 0 },
+      "note": "Dkhilet Toujane is a mountain delegation. Any marine link is indirect, through the gulf economy rather than a local discharge."
+    },
+    "delegation-5158": {
+      "scores": { "overall": 0, "air": 0, "sea": 0, "oasis": 1, "health": 0 },
+      "note": "Matmata is the far southern mountain delegation. It is included so the whole governorate stays on the map; the chemical pressure described in the sources is not located here."
+    }
+  },
+  "sites": [
+    {
+      "id": "gct-ghannouch",
+      "name": "GCT chemical complex, Ghannouch",
+      "kind": "industry",
+      "theme": "air",
+      "lon": 10.094,
+      "lat": 33.92,
+      "summary": "State-owned Groupe Chimique Tunisien plants on the shore between Gabès and Ghannouch. They burn sulphur for sulphuric acid and turn Gafsa phosphate into phosphoric acid and fertilisers. Acid-plant coordinates published for the Gabès site cluster around 33°55′ N, 10°06′ E.",
+      "impacts": ["Air emissions from the acid and fertiliser units", "Industrial water and solid waste", "The jobs and export revenue the complex provides"]
+    },
+    {
+      "id": "phosphogypsum-outfall",
+      "name": "Phosphogypsum discharge into the gulf",
+      "kind": "discharge",
+      "theme": "sea",
+      "lon": 10.12,
+      "lat": 33.912,
+      "summary": "The marker sits in the water east of the plants, as a stand-in for the marine outfall rather than a surveyed pipe position. A mines-ministry project sheet says about 12,500 tonnes of phosphogypsum a day were still going into the Gulf of Gabès, about 55% of GCT output, and describes a plan to pump it 25 km inland to Mkhacherma. Research summaries report metals (cadmium, zinc), fluoride and radionuclides in gulf sediments and foams, and a steep loss of Posidonia meadows.",
+      "impacts": ["Smothered seabed and lost seagrass near the outfall", "Contaminated sediment and fishing grounds", "A white gypsum plume visible from the coast"]
+    },
+    {
+      "id": "port-gabes",
+      "name": "Commercial port of Gabès",
+      "kind": "port",
+      "theme": "sea",
+      "lon": 10.104,
+      "lat": 33.908,
+      "summary": "The port serves the chemical complex, shipping fertiliser out and sulphur and other inputs in. It sits on the same industrial shore, a few kilometres north of the city.",
+      "impacts": ["Ship traffic and bulk handling of sulphur and fertiliser", "A shoreline already occupied by industry rather than oasis or beach"]
+    },
+    {
+      "id": "oasis-gabes",
+      "name": "Coastal oasis of Gabès",
+      "kind": "oasis",
+      "theme": "oasis",
+      "lon": 10.07,
+      "lat": 33.87,
+      "summary": "One of the few coastal oases on the Mediterranean. Palm gardens run through and south of the city, including Chenini. The point marks the grove, not a single parcel. Urban growth and the industrial zone north of the city have reduced and fragmented it.",
+      "impacts": ["Loss of palm gardens to the city and the industrial zone", "Irrigation water and soil under pressure beside the plants", "A farming landscape that is also a living quarter of the city"]
+    },
+    {
+      "id": "mkhacherma",
+      "name": "Proposed land storage, Mkhacherma",
+      "kind": "storage",
+      "theme": "oasis",
+      "lon": 9.99,
+      "lat": 34.0,
+      "summary": "Approximate location near Oudhref for the land dump named in the ministry project sheet: hydraulic pumping of phosphogypsum about 25 km from the factories, with acid water recycled. The sheet treats this as the alternative to sea disposal. Confirm the parcel before treating this point as the site boundary.",
+      "impacts": ["A possible future waste landscape inland", "Risk shifted from the gulf onto land, groundwater and nearby farms if storage is poorly contained"]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Ministry of Energy and Mines — project sheet, stop phosphogypsum discharge in the Gulf of Gabès",
+      "url": "https://www.energiemines.gov.tn/fileadmin/user_upload/mines/fiche_projet_transformation__phosphogypse_fr.pdf"
+    },
+    {
+      "title": "Sulphuric Acid on the Web — GCT Gabès acid plants and coordinates",
+      "url": "http://www.sulphuric-acid.com/sulphuric-acid-on-the-web/acid%20plants/Groupe%20Chimique%20-%20Gabes.htm"
+    },
+    {
+      "title": "Atlas of Contaminated Sites — Gulf of Gabès / GCT, with links to the El Zrelli sediment and Posidonia studies",
+      "url": "https://siticontaminati.manong.app/en/sites/gabes-phosphogypsum/"
+    },
+    {
+      "title": "Béjaoui, Rais, Koutitonsky — modelling phosphogypsum dispersion in the Gulf of Gabès (INSTM bulletin)",
+      "url": "https://doi.org/10.71754/instm.bulletin.v31.773"
+    },
+    {
+      "title": "Administrative boundaries: map-tunisia, derived from OpenStreetMap (ODbL)",
+      "url": "https://github.com/Alaa-Taieb/map-tunisia"
+    }
+  ]
+}

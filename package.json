@@ -1,0 +1,18 @@
+{
+  "name": "gabes-pollution-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract-gabes.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "map-tunisia": "^1.4.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
