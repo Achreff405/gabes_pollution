@@ -13,7 +13,7 @@
   </head>
   <body>
     <div id="app">
-      <aside id="panel">
+      <main id="doc">
         <div class="inkbar" aria-hidden="true"></div>
         <header class="mast">
           <svg class="horizon" viewBox="0 0 360 72" fill="none" aria-hidden="true">
@@ -38,18 +38,105 @@
           <h1>Pollution and its <em>impacts</em></h1>
           <p id="intro" class="intro"></p>
         </header>
-        <div id="themes" class="themes" role="tablist" aria-label="Impact theme"></div>
-        <p id="theme-text" class="theme-text"></p>
-        <div class="legend" id="legend"></div>
-        <div class="toggles">
-          <label><input type="checkbox" id="toggle-sites" checked /> Pollution sites</label>
-          <label><input type="checkbox" id="toggle-places" checked /> Towns</label>
-        </div>
-        <ol id="list" class="list"></ol>
-        <section id="detail" class="detail" hidden></section>
-        <footer id="sources"></footer>
-      </aside>
-      <main id="map"></main>
+
+        <section class="block map-section">
+          <div class="map-window">
+            <div id="map"></div>
+          </div>
+          <div class="controls">
+            <div class="legend" id="legend"></div>
+            <div class="toggles">
+              <label><input type="checkbox" id="toggle-sites" checked /> Pollution sites</label>
+              <label><input type="checkbox" id="toggle-places" checked /> Towns</label>
+            </div>
+            <section class="sat" id="sat">
+              <p class="legend-title">Sentinel-5P &middot; TROPOMI</p>
+              <div class="sat-row" role="radiogroup" aria-label="Satellite layer">
+                <label><input type="radio" name="sat-layer" value="no2" /> NO<sub>2</sub></label>
+                <label><input type="radio" name="sat-layer" value="so2" /> SO<sub>2</sub></label>
+                <label><input type="radio" name="sat-layer" value="none" checked /> Off</label>
+              </div>
+              <div class="sat-row">
+                <label for="sat-date">Day</label>
+                <input type="date" id="sat-date" />
+              </div>
+              <div class="sat-row">
+                <label for="sat-opacity">Opacity</label>
+                <input type="range" id="sat-opacity" min="0" max="1" step="0.05" value="0.8" />
+              </div>
+              <img id="sat-legend" class="sat-legend" alt="Colour scale for the selected satellite layer" />
+              <p class="legend-note">Daily tropospheric column from ESA's Copernicus Sentinel-5P TROPOMI instrument, served by NASA GIBS. Swath coverage leaves gaps &mdash; some days are missing or blank &mdash; and SO<sub>2</sub> stays near zero except around active plumes. The footprint is roughly 5.5 &times; 3.5 km, so read it as a regional view, not street-level.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="section-title">Impact themes</h2>
+          <div id="themes" class="themes" role="tablist" aria-label="Impact theme"></div>
+          <p id="theme-text" class="theme-text"></p>
+        </section>
+
+        <section class="block">
+          <h2 class="section-title">Nitrate and groundwater</h2>
+          <div class="figures">
+            <figure class="figure">
+              <a class="fig-img" href="/images/nitrate-risk.png" target="_blank" rel="noreferrer">
+                <img src="/images/nitrate-risk.png" loading="lazy" alt="Map of the Gabès region classified by groundwater nitrate contamination risk, from negligible in dark green to critical in red." />
+              </a>
+              <figcaption>
+                <h3>Groundwater nitrate contamination risk</h3>
+                <p>The governorate classified by the risk of nitrate contamination in groundwater, from negligible (dark green) to critical (red). The largest critical zone lies in the south around Toujane, ringed by very high-risk areas; smaller critical pockets appear near Mareth, along the coast at Zerkine and Kettana, and at the eastern edge of the region. The northwest and the Koutine area carry the lowest risk (negligible to moderate). Many high-risk zones sit close to towns and farmland, where groundwater is drawn and fertilizers are applied.</p>
+                <p class="fig-source">Source: add the study reference and year.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="figure">
+              <a class="fig-img" href="/images/nitrate-pathway.png" target="_blank" rel="noreferrer">
+                <img src="/images/nitrate-pathway.png" loading="lazy" alt="Diagram of the nitrogen pathway from fertilized fields down to the aquifer, with two sampling points at about 8 and 258 milligrams per litre of nitrate." />
+              </a>
+              <figcaption>
+                <h3>From field to aquifer: the nitrogen pathway</h3>
+                <p>A conceptual diagram of how nitrate reaches the aquifer. Fertilizers and pesticides applied to crops such as pomegranate, olive, almond and vegetables are leached downward with rainfall and irrigation water; nitrogen is transformed between forms along the way (nitrification and denitrification), and the nitrate then infiltrates the aquifers below. Livestock and village waste add to the load, and over-exploitation of the aquifers near the Mediterranean makes the problem worse. Two sampling points show the contrast: one site is near-clean at about 8 mg/L of nitrate, while another reaches about 258 mg/L &mdash; several times the 50 mg/L drinking-water guideline commonly used.</p>
+                <p class="fig-source">Source: add the study reference and year.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="figure">
+              <a class="fig-img" href="/images/landuse-vs-risk.png" target="_blank" rel="noreferrer">
+                <img src="/images/landuse-vs-risk.png" loading="lazy" alt="Two maps side by side: land use, and nitrate contamination risk for the same area of Gabès." />
+              </a>
+              <figcaption>
+                <h3>Land use (A) and nitrate risk (B), compared</h3>
+                <p>Two maps of the same area. Map A shows land use: most of the region is uncultivated land, with small patches of irrigated farmland and urban areas, mostly along the coast and around Gabès, Mareth and Arram. Map B shows the nitrate contamination risk for the same area. Comparing them shows that the risk is not spread evenly: it concentrates around irrigated land and settlements, which suggests that human activity is the main driver of nitrate pollution, while the large uncultivated areas stay comparatively safe.</p>
+                <p class="fig-source">Source: add the study reference and year.</p>
+              </figcaption>
+            </figure>
+
+            <figure class="figure">
+              <a class="fig-img" href="/images/nitrate-concentration.png" target="_blank" rel="noreferrer">
+                <img src="/images/nitrate-concentration.png" loading="lazy" alt="Map of measured groundwater nitrate concentrations in milligrams per litre, from below 10 in dark green to above 50 in red." />
+              </a>
+              <figcaption>
+                <h3>Measured nitrate concentrations in groundwater</h3>
+                <p>Nitrate concentrations measured in groundwater (mg/L), from below 10 (dark green) to above 50 (red); values above 50 mg/L exceed the drinking-water guideline. The highest concentrations form a large red area around Toujane in the south. A second belt runs from El Mdou through Zerkine, Mareth and Arram near the coast, and a smaller patch appears in the far east. Low concentrations are found in the west and around Koutine. Groundwater is a main water source for local communities and farming, so high nitrate levels are a real concern for drinking water and public health.</p>
+                <p class="fig-take">Communities living on the red zones depend on this water every day.</p>
+                <p class="fig-source">Source: add the study reference and year.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="section-title">Delegations</h2>
+          <ol id="list" class="list"></ol>
+          <section id="detail" class="detail" hidden></section>
+        </section>
+
+        <footer class="block">
+          <h2 class="section-title">Sources and data</h2>
+          <div id="sources"></div>
+        </footer>
+      </main>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

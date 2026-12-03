@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encoding, fonts, language ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+
+% ---------- Layout ----------
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+
+% ---------- Graphics, tables, code ----------
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{placeins}
+
+% ---------- References and links ----------
+\usepackage[round,authoryear]{natbib}
+\usepackage[unicode]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=teal!70!black,
+  pdftitle={Mapping Industrial Pollution Pressure in the Gabes Governorate},
+  pdfauthor={Mohamed Achref KhasKhoussi and Louay Akkari}
+}
+
+% ---------- Screenshot helper: shows the image if present, else a framed placeholder ----------
+\newcommand{\shot}[2]{%
+  \IfFileExists{images/#1}%
+    {\includegraphics[width=\linewidth]{images/#1}}%
+    {\fboxrule=0.8pt\fbox{\parbox[c][44mm][c]{0.92\linewidth}{\centering\ttfamily\small [ SCREENSHOT PLACEHOLDER ]\\[3mm]\normalfont\footnotesize place \texttt{images/#1} here\\[1mm]\itshape #2}}}%
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+  columns=fullflexible,
+  showstringspaces=false,
+  keepspaces=true
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.55em}
+\onehalfspacing
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- TITLE PAGE -----------------------------
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+
+{\large\scshape Manouba School of Engineering\par}
+\vspace{0.2cm}
+{\normalsize Department of Geospatial Informatics\par}
+
+\vspace{2.2cm}
+{\color{black!55}\rule{\linewidth}{0.6pt}}
+\vspace{0.6cm}
+
+{\Huge\bfseries Mapping Industrial Pollution Pressure\\[4pt] in the Gab\`es Governorate\par}
+
+\vspace{0.7cm}
+{\large A transparent, distance-based indicator map built from open satellite imagery and open administrative boundaries\par}
+
+\vspace{0.6cm}
+{\color{black!55}\rule{\linewidth}{0.6pt}}
+
+\vspace{2.4cm}
+
+\begin{minipage}{0.82\textwidth}
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}r@{\hspace{1.2cm}}l@{}}
+\textbf{Module:}        & Socio-Cultural Project \\
+\textbf{Supervisor:}    & Pr.\ Imen Labid \\
+\textbf{Submitted by:}  & Mohamed Achref KhasKhoussi \\
+                        & Louay Akkari \\
+\textbf{Programme:}     & 1st year, Geospatial Informatics \\
+\end{tabular}
+\end{minipage}
+
+\vfill
+
+{\large December 2026\par}
+\end{titlepage}
+
+% ---------------------------- ABSTRACT -------------------------------
+\begin{abstract}
+\noindent
+Gab\`es, on the south-eastern coast of Tunisia, hosts one of the largest phosphate-processing
+complexes in the Mediterranean. Its discharges have reshaped the gulf, the coastal oasis and the
+health of the surrounding communities, and the resulting conflict between industry, jobs and the
+environment is a defining socio-cultural question for the region. This report documents a web map,
+built for the Socio-Cultural Project module, that converts the published record on Gab\`es into a
+single, transparent reading of industrial pressure for each of the governorate's thirteen
+delegations. Every delegation is scored by a \emph{measured straight-line distance} to a mapped
+source of pollution, and the distance band it falls into sets a five-level indicator. A daily
+Sentinel-5P TROPOMI layer, served by NASA GIBS, is offered as an independent, instrument-based view
+that can be switched on and off. The central contribution is methodological rather than
+technological: it makes the assumptions explicit, shows every number behind every colour, and states
+plainly what the model does and does not capture.
+\end{abstract}
+
+\vspace{0.5cm}
+{\small\noindent\textbf{Keywords:} geomatics; environmental indicators; Gab\`es; phosphogypsum;
+Sentinel-5P TROPOMI; distance-based hazard mapping; socio-cultural impact.}
+
+\newpage
+
+% =====================================================================
+\section{Introduction: the reality of Gab\`es}
+\label{sec:reality}
+
+The Gab\`es governorate occupies about 7\,488~km\textsuperscript{2} of the south-eastern
+Tunisian coast and had a population of roughly 410\,847 in 2024, distributed across thirteen
+delegations. Its identity is inseparable from the sea: the Gulf of Gab\`es is one of the most
+productive fishing grounds in the Mediterranean, and Gab\`es is one of the rare Mediterranean cities
+with a \emph{coastal} palm oasis, whose gardens run through and south of the city, including the
+neighbourhood of Chenini.
+
+Since 1972, the state-owned Groupe Chimique Tunisien (GCT) complex at Ghannouch has burned sulphur
+to produce sulphuric acid and turned phosphate from Gafsa into phosphoric acid and fertilisers. The
+industry employs thousands of people and generates export revenue, and it also discharges
+phosphogypsum --- a slightly radioactive, metal-bearing by-product --- into the gulf. An official
+ministry project sheet on stopping the discharge reports that about \emph{12\,500 tonnes per day},
+roughly 55\% of the complex's output, were still being released to sea, and successive official and
+advocacy accounts place the cumulative discharge in the hundreds of millions of tonnes since the
+plant opened \citep{ministry_phosphogypsum,arabreform2025}.
+
+The consequences are documented in the peer-reviewed literature. El Zrelli and colleagues measured
+heavy-metal contamination and ecological risk in the sediments surrounding the industrial complex
+\citep{elzrelli2015heavy}, showed the decadal effect of the solid wastes on the coastal environment
+\citep{elzrelli2019decadal}, characterised the phosphogypsum foam that carries metals and
+radionuclides across the southern Mediterranean \citep{elzrelli2019foam,elzrelli2019radioactivity},
+and quantified the economic loss caused by the shrinkage of \emph{Posidonia oceanica} meadows ---
+from roughly 1\,300~km\textsuperscript{2} to under 150~km\textsuperscript{2}, a loss of about
+90\% --- on the coastal fishery \citep{elzrelli2020fisheries,elzrelli2023services}. On land, Atoui
+and Agoubi assessed the vulnerability of the southern Gab\`es aquifer and found that a large share
+of it --- on the order of 41\% --- falls in high or very-high pollution-risk classes
+\citep{atoui2022gabes}, while nitrate studies in southern Tunisia document concentrations far above
+the 50~mg/L drinking-water guideline \citep{hamed2014nitrate}. On health,
+Kwas and colleagues linked outdoor air-pollutant exposure to the severity and outcomes of
+community-acquired pneumonia in the Gab\`es region \citep{kwas2024pneumonia}, consistent with the
+respiratory burden expected near the stacks.
+
+\medskip
+\noindent
+These effects are not evenly distributed. They concentrate on the industrial shoreline, fade inland,
+and bear differently on the fishermen, the oasis farmers, the industrial workers and the city
+dwellers whose lives the industry simultaneously sustains and degrades. That unevenness --- who is
+exposed, and how far from the source --- is the socio-cultural question this project addresses, and
+it is exactly the kind of question a map can answer if its indicators are honest
+\citep{robert2025mobilizations}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.48\linewidth}
+    \includegraphics[width=\linewidth]{images/nitrate-risk.png}
+    \caption{Groundwater nitrate contamination risk.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}
+    \includegraphics[width=\linewidth]{images/nitrate-pathway.png}
+    \caption{From field to aquifer: the nitrogen pathway.}
+  \end{subfigure}
+
+  \vspace{0.4cm}
+
+  \begin{subfigure}{0.48\linewidth}
+    \includegraphics[width=\linewidth]{images/landuse-vs-risk.png}
+    \caption{Land use (left) and nitrate risk (right).}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}
+    \includegraphics[width=\linewidth]{images/nitrate-concentration.png}
+    \caption{Measured nitrate concentrations (mg/L).}
+  \end{subfigure}
+  \caption{The groundwater and nitrate dimension of the Gab\`es problem, using the regional
+  assessment imagery assembled for the project. The maps show that contamination is not spread
+  evenly but clusters around irrigated farmland and settlements, and that some groundwater reaches
+  concentrations several times the 50~mg/L guideline. This is the second
+  pressure the project's data model must be able to represent alongside the industrial one; the
+  underlying literature is discussed in \citet{atoui2022gabes} and \citet{hamed2014nitrate}.}
+  \label{fig:nitrate}
+\end{figure}
+
+% =====================================================================
+\section{Objectives and scope}
+\label{sec:objectives}
+
+The project set out to answer a single, concrete question: \emph{for each delegation of the Gab\`es
+governorate, how close is it to the mapped sources of industrial pollution, and what does that imply
+for its air, its sea, its oasis and its people?}
+
+Four objectives follow from it:
+
+\begin{enumerate}
+  \item \textbf{Represent the governorate faithfully.} Use the real administrative boundaries of all
+  thirteen delegations rather than a schematic grid.
+  \item \textbf{Make the indicator transparent.} Every delegation must carry a number that a reader
+  can check, not a colour that a reader must trust.
+  \item \textbf{Add an independent, instrument-based view.} Offer satellite observations of the same
+  pollutants as a second, physically measured source of evidence.
+  \item \textbf{State the method's limits openly.} Say what the model captures and, just as clearly,
+  what it does not.
+\end{enumerate}
+
+The scope is deliberately conservative. This is a \emph{hazard-proximity} map: it locates sources and
+measures how near each delegation gets to them. It is not a dispersion model and it is not a
+measurement of concentration at the ground.
+
+% =====================================================================
+\section{What we built}
+\label{sec:built}
+
+We produced a single-page, scrollable web map of the Gab\`es governorate. The page opens with a short
+framing text, then presents an interactive map, then a set of impact themes, then the delegation
+list, and finally the sources. The map is the core deliverable: it draws the thirteen delegation
+polygons, colours them by the active indicator, and lets the reader switch between indicator themes
+and between two very different kinds of evidence --- our own distance indicator and the satellite
+layer described in Section~\ref{sec:satellite}.
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-01-home.png}{Landing view: masthead, title and framing text above the map.}
+  \caption{The landing view of the map. The page is a single scrolling document in an editorial
+  style; the map sits directly below the introduction so the framing and the evidence are read
+  together.}
+  \label{fig:home}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-02-map-overall.png}{Map section, ``Overall pressure'' theme, pollution sites and towns on, satellite off.}
+  \caption{The map section under the default ``Overall pressure'' indicator. Each delegation is filled
+  with the colour of its indicator score, computed from the measured distance to the nearest mapped
+  source. Sites and towns can be toggled on or off.}
+  \label{fig:map-overall}
+\end{figure}
+
+% =====================================================================
+\section{The indicators: where they come from and why}
+\label{sec:indicators}
+
+This section is the analytical heart of the project. It explains what each indicator measures, where
+its inputs come from, and --- most importantly --- the reasoning behind the thresholds that turn a
+measurement into a score.
+
+\subsection{Why an indicator at all}
+\label{sec:why-indicator}
+
+A reader looking at Gab\`es wants to know whether \emph{they} are affected. The published science
+answers that question at the scale of the gulf or the aquifer, not the scale of a delegation
+\citep{elzrelli2015heavy,atoui2022gabes}. An indicator bridge is therefore needed: a quantity that
+(a) can be computed for every delegation from data we actually hold, (b) is defensible against the
+literature, and (c) never hides its own assumptions. The quantity that satisfies all three is the
+\textbf{straight-line distance from the delegation to the nearest relevant source}.
+
+Distance is not pollution, and it is not claimed to be. It is a \emph{proxy for exposure potential},
+and it is the right proxy here for a specific reason: in Gab\`es the sources are few, fixed and
+coastal, and the published evidence shows contamination that is highest beside the industrial shore
+and decays outward --- in the sediments \citep{elzrelli2015heavy,elzrelli2019decadal}, in the
+gypsum-foam plume that dispersion modelling carries tens of kilometres across the gulf
+\citep{bejaoui_dispersion}, and in the shoreline-centred health record \citep{kwas2024pneumonia}.
+Where a pollutant's measured intensity falls off with distance from a known point source, distance
+is an information-bearing variable, not a placeholder.
+
+\subsection{The five impact themes and their source points}
+\label{sec:themes}
+
+The model does not treat ``pollution'' as one thing. A delegation can be far from the stacks yet sit
+on the outfall, or vice versa. We therefore split the problem into five themes, each with its own
+receptor and its own mapped source point. The source coordinates are deliberately concrete and are
+shown to the reader in the data file, so that any score can be traced back to a location.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The five impact themes: the receptor question, the mapped source, the source coordinates,
+and the distance bands used. ``Overall pressure'' uses the nearest of the four sources.}
+\label{tab:themes}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{3.4cm} c@{}}
+\toprule
+\textbf{Theme} & \textbf{Receptor question} & \textbf{Mapped source} & \textbf{Bands (km)} \\
+\midrule
+Overall pressure & Which delegations are closest to \emph{any} mapped source? & Nearest of the four sources & 5 / 10 / 20 / 40 \\
+Air & Gas and dust from the chemical plants & GCT complex, Ghannouch ($33.92^\circ$N, $10.094^\circ$E) & 5 / 10 / 20 / 40 \\
+Sea and fishing & Phosphogypsum and acidic water in the gulf & Marine outfall ($33.912^\circ$N, $10.12^\circ$E) & 5 / 10 / 20 / 40 \\
+Oasis and soil & Pressure on the coastal palm oasis & Coastal oasis of Gab\`es ($33.87^\circ$N, $10.07^\circ$E) & 3 / 6 / 12 / 25 \\
+Health & Respiratory exposure near the stacks & GCT complex, Ghannouch ($33.92^\circ$N, $10.094^\circ$E) & 3 / 6 / 12 / 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two ``source'' points deserve a word. The GCT coordinates cluster around
+$33^\circ55'$N, $10^\circ06'$E for the acid plants, and the marine outfall marker stands in the water
+east of the plants as a \emph{stand-in} for the discharge rather than a surveyed pipe position. The
+oasis point marks the grove as a whole, not a single parcel. These choices are stated explicitly in
+the data file so that a reader never mistakes a marker for a survey.
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-04-themes.png}{Impact themes: the tab strip selects the active indicator; the paragraph below explains the theme.}
+  \caption{The ``Impact themes'' control. Selecting a theme re-colours the map and rewrites the
+  explanatory text, so the reader always sees the question the current colours are answering.}
+  \label{fig:themes}
+\end{figure}
+
+\subsection{The distance-band model, and why these bands}
+\label{sec:bands}
+
+Distances are measured geodesically from the \emph{nearest edge} of each delegation polygon to the
+source point, so a delegation is scored by the closest it gets to the source, not by the position of
+an arbitrary centroid. This is the conservative choice: a large rural delegation whose border
+reaches the industrial shore is not diluted by its own area.
+
+The raw distance is then banded into five levels. The band edges are the single most important design
+decision in the model, so their justification is given in full:
+
+\begin{itemize}
+  \item \textbf{The bands are unequal and deliberately so.} The published picture is not linear in
+  distance: contamination is intense very close to the shore and outfall, then falls off and flattens
+  toward a regional background \citep{elzrelli2015heavy,bejaoui_dispersion}. Equal-width bands would
+  therefore under-resolve the near field, where the real difference between delegations lies, and
+  over-resolve the far field, where almost nothing changes. The bands approximate this decay with
+  progressively wider steps: $0$--$5$, $5$--$10$, $10$--$20$, $20$--$40$, and beyond
+  40~km.
+  \item \textbf{The 5~km step.} The first band captures the Ghannouch--Gab\`es
+  urban-industrial belt itself: the shoreline where the complex, the port and the outfall sit
+  together. Being inside this band means the delegation's own coast \emph{is} the source.
+  \item \textbf{The 10~km step.} The second band marks the coastal strip reached by the
+  near-field plume and the shore currents --- the neighbouring coastal delegations north and south of
+  the complex, within daily atmospheric and marine influence.
+  \item \textbf{The 20~km step.} The third band bounds the wider coastal zone, where
+  the gulf economy still binds the delegation to the source (fisheries, the gypsum plume, the port)
+  even though the direct footprint has weakened.
+  \item \textbf{The 40~km step.} The fourth band reaches the far field, where any link
+  is indirect --- regional background, trade, or inland transport --- and beyond which a direct
+  relation to the mapped sources is no longer defensible.
+  \item \textbf{The tighter 3, 6, 12 and 25~km bands for oasis and health.} These two
+  themes have a discrete, sharp-edged receptor. The coastal oasis is a narrow strip, and respiratory
+  exposure near the stacks falls off steeply rather than gently. Using the same wide bands would
+  smear the oasis across delegations that contain no oasis, and would overstate respiratory risk far
+  inland. The thresholds are therefore scaled down by roughly 40\% to match a receptor whose boundary
+  is a line, not a gradient. This is the same reasoning applied to a smaller spatial signature.
+\end{itemize}
+
+It is important to be explicit, and we are: the band edges are a \emph{design choice informed by the
+literature and the geography of Gab\`es}, not parameters fitted to a calibrated dispersion model.
+They are documented here so that a reader who disagrees with a threshold can see exactly where the
+disagreement enters, and can change it in one place.
+
+\subsection{From distance to score}
+\label{sec:score}
+
+The band a distance falls into sets an ordinal score from 4 (Severe) down to 0 (Distant). The mapping
+is shown in Table~\ref{tab:score}, and it is the only place where a numerical distance becomes a
+colour. The five labels are the project's own vocabulary and are intentionally plain.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Distance band $\rightarrow$ indicator score. The rule is applied identically to every
+delegation and every theme.}
+\label{tab:score}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c l l c c@{}}
+\toprule
+\textbf{Score} & \textbf{Label} & \textbf{Meaning} & \textbf{Overall / Air / Sea} & \textbf{Oasis / Health} \\
+\midrule
+4 & Severe     & The delegation's ground is at or beside the source & $d \le 5$ km & $d \le 3$ km \\
+3 & High       & Within daily near-field influence              & $5 < d \le 10$ & $3 < d \le 6$ \\
+2 & Notable    & Inside the wider coastal zone                  & $10 < d \le 20$ & $6 < d \le 12$ \\
+1 & Peripheral & Far field; link is indirect                    & $20 < d \le 40$ & $12 < d \le 25$ \\
+0 & Distant    & No defensible direct relation to the source    & $d > 40$ km & $d > 25$ km \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The whole transformation from data to colour is a handful of lines of code, reproduced here so the
+method is auditable rather than described:
+
+\begin{lstlisting}[language=JavaScript]
+// Score = which proximity band the measured distance falls into.
+function scoreOf(id) {
+  const d = distanceOf(id);                    // km, read from the data file
+  if (d == null) return 0;
+  const bands = themeOf().metric.thresholds;   // e.g. [5, 10, 20, 40]
+  const index = bands.findIndex((band) => d <= band);
+  return index === -1 ? 0 : 4 - index;         // 4 = Severe ... 0 = Distant
+}
+\end{lstlisting}
+
+\subsection{The satellite layer: a validated instrument, used honestly}
+\label{sec:satellite}
+
+The distance indicator is our own construction and is therefore \emph{unvalidated} by design. To give
+the reader something independent, the map also offers daily satellite observations of two of the same
+pollutants from the TROPOspheric Monitoring Instrument (TROPOMI) on ESA's Copernicus Sentinel-5P
+satellite, served as tiles by NASA's Global Imagery Browse Services (GIBS)
+\citep{esa_sentinel5p,nasa_gibs}. Both nitrogen dioxide and sulfur dioxide are pollutants for which
+the World Health Organization sets air-quality guidelines \citep{who2021}, which is why they are the
+two gases the map tracks.
+
+Two facts make this layer trustworthy, and two facts make it easy to misread. It is trustworthy
+because TROPOMI's nitrogen-dioxide product has been validated against 19 MAX-DOAS, 26 ZSL-DOAS and 25
+Pandora ground stations, with a mission requirement that the bias stay within 50\%
+\citep{verhoelst2021tropomi}. It is easy to misread because the GIBS tiles are \emph{false-colour
+renders}, not numbers: a colour on the map is a calibrated visual encoding, not a concentration the
+reader can report. The instrument's native footprint is also coarse --- roughly
+$3.5 \times 5.5$~km\textsuperscript{2} since August 2019 --- so the layer must be read as a
+regional pattern, never as a street-level measurement. These caveats are printed directly beside the
+control in the interface.
+
+Offering both layers is the point. The distance indicator says \emph{who is near}; the satellite
+layer says \emph{where the gas actually is}, on the day the reader chooses. Agreement between them is
+reassuring; disagreement is informative, and neither replaces the other.
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-03-map-no2.png}{Sentinel-5P TROPOMI NO\textsubscript{2} layer switched on, with its colour legend, date and opacity controls.}
+  \caption{The map with the Sentinel-5P TROPOMI NO\textsubscript{2} layer active. The instrument is a
+  validated, keyless, open data source; the reader can step through days, change opacity, or turn the
+  layer off to return to the distance indicator.}
+  \label{fig:satellite}
+\end{figure}
+
+\subsection{The result: a delegation-by-theme reading}
+\label{sec:result}
+
+Table~\ref{tab:delta} lists every delegation with its 2024 population, its area, its distance to the
+nearest mapped source, and its resulting overall score. Table~\ref{tab:matrix} gives the full
+distance matrix across the five themes, so that any single score can be checked against the theme it
+came from. The gradient is exactly what the literature predicts: a Severe coastal belt around the
+complex and the city, a High band on the adjacent coast, Notable across the wider coastal zone, and
+Peripheral in the inland and mountain delegations.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Delegations ranked by distance to the nearest mapped source. Population and area are 2024
+values from the administrative boundaries. Scores are the ``Overall pressure'' indicator.}
+\label{tab:delta}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l r r r c@{}}
+\toprule
+\textbf{Delegation} & \textbf{Pop.\ (2024)} & \textbf{Area (km\textsuperscript{2})} & \textbf{Distance (km)} & \textbf{Score} \\
+\midrule
+Gab\`es Ville          & 46\,380 & 17.02   & 0.2  & 4 --- Severe \\
+Gab\`es Ouest          & 37\,420 & 154.35  & 1.0  & 4 --- Severe \\
+Gab\`es Sud            & 83\,013 & 293.40  & 1.0  & 4 --- Severe \\
+Ghanouch              & 35\,329 & 20.08   & 2.1  & 4 --- Severe \\
+El Metouia            & 13\,613 & 144.37  & 6.2  & 3 --- High \\
+Mareth                & 57\,358 & 682.97  & 11.3 & 2 --- Notable \\
+Oudhref               & 17\,931 & 264.18  & 11.3 & 2 --- Notable \\
+El Hamma              & 57\,856 & 945.22  & 13.5 & 2 --- Notable \\
+Nouvelle Matmata      & 16\,779 & 752.09  & 14.8 & 2 --- Notable \\
+Menzel El Habib       & 10\,200 & 952.88  & 25.9 & 1 --- Peripheral \\
+Habib Thameur Bouatouch & 21\,352 & 1697.01 & 26.2 & 1 --- Peripheral \\
+Matmata               & 3\,926  & 1246.10 & 32.8 & 1 --- Peripheral \\
+Dkhilet Toujane       & 9\,690  & 318.53  & 38.1 & 1 --- Peripheral \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The full indicator matrix: geodesic distance (km) from each delegation to the source of
+each theme. These are the numbers behind every colour on the map.}
+\label{tab:matrix}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\textbf{Delegation} & \textbf{Overall} & \textbf{Air} & \textbf{Sea} & \textbf{Oasis} & \textbf{Health} \\
+\midrule
+Gab\`es Ville          & 0.2  & 0.2  & 1.3  & 1.5  & 0.2 \\
+Gab\`es Ouest          & 1.0  & 1.5  & 3.4  & 1.0  & 1.5 \\
+Gab\`es Sud            & 1.0  & 4.8  & 3.2  & 1.0  & 4.8 \\
+Ghanouch              & 2.1  & 2.1  & 4.4  & 5.2  & 2.1 \\
+El Metouia            & 6.2  & 6.2  & 8.7  & 8.6  & 6.2 \\
+Mareth                & 11.3 & 13.4 & 11.3 & 11.5 & 13.4 \\
+Oudhref               & 11.3 & 11.3 & 13.7 & 13.9 & 11.3 \\
+El Hamma              & 13.5 & 16.6 & 19.0 & 13.5 & 16.6 \\
+Nouvelle Matmata      & 14.8 & 20.6 & 20.3 & 14.8 & 20.6 \\
+Menzel El Habib       & 25.9 & 25.9 & 28.3 & 28.1 & 25.9 \\
+Habib Thameur Bouatouch & 26.2 & 28.0 & 30.4 & 26.2 & 28.0 \\
+Matmata               & 32.8 & 38.4 & 39.4 & 32.8 & 38.4 \\
+Dkhilet Toujane       & 38.1 & 43.3 & 42.2 & 38.1 & 43.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-05-detail.png}{A delegation detail panel (example: Ghanouch) showing the indicator value, its units and the delegation note.}
+  \caption{Selecting a delegation opens its detail panel, which reports the measured distance, the
+  active theme and a short note describing why that delegation is scored as it is. The number, not
+  just the colour, is always visible.}
+  \label{fig:detail}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \shot{shot-06-list.png}{The delegation list: all thirteen delegations with their colour chips and scores.}
+  \caption{The delegation list gives the same information in text form, in the same colour language as
+  the map, so the indicator can be read without relying on the map at all.}
+  \label{fig:list}
+\end{figure}
+
+\FloatBarrier
+
+% =====================================================================
+\section{How it works}
+\label{sec:how}
+
+The implementation is intentionally small and legible. The whole application is a static front end:
+no server, no database, no paid service. This matters for a socio-cultural project because it means
+the tool can be re-run, audited and re-hosted by anyone.
+
+\subsection{Architecture and data flow}
+\label{sec:architecture}
+
+\begin{itemize}
+  \item \textbf{Administrative boundaries.} The thirteen delegation polygons come from the
+  \texttt{map-tunisia} package, itself derived from OpenStreetMap under the ODbL licence
+  \citep{maptunisia}. Population and area for 2024 are carried as attributes. The governorate
+  outline and the towns are separate small files.
+  \item \textbf{Indicator data.} A single plain-text file holds the themes, their thresholds, the
+  mapped sites with coordinates, and the measured distance of every delegation to every theme source.
+  Because the data are text and version-controlled, any threshold or coordinate can be reviewed and
+  changed without touching the code.
+  \item \textbf{Rendering.} The map is drawn with Leaflet over the boundary polygons. Switching theme
+  re-computes each polygon's score and re-fills it; the score function is the one shown in
+  Section~\ref{sec:score}.
+  \item \textbf{The satellite layer.} TROPOMI tiles are requested from the keyless NASA GIBS WMTS
+  service. The interface constrains the date picker to the mission's valid range for each pollutant,
+  exposes opacity, and states the product's footprint and limitations beside the control. To keep the
+  imagery legible, the satellite tiles are clipped to the delegate polygons with an SVG
+  \texttt{clipPath}, so only the delegations --- and never the sea or the neighbouring region ---
+  take on the satellite colours.
+\end{itemize}
+
+\subsection{Reproducibility}
+\label{sec:repro}
+
+Everything the project depends on is open: the boundaries (OSM/ODbL), the satellite data (ESA
+Copernicus, delivered by NASA GIBS), the mapping library (Leaflet), and the project's own data and
+code. A reader can clone the project, run it locally, and reproduce every colour on the map from the
+distances in Table~\ref{tab:matrix}. That traceability --- colour to number, number to source, source
+to data --- is the property we most wanted the tool to have.
+
+% =====================================================================
+\section{Added value}
+\label{sec:value}
+
+\begin{enumerate}
+  \item \textbf{Transparency as a feature, not an afterthought.} Most pollution maps present a
+  colour and ask for trust. This one presents a distance in kilometres and shows the band rule that
+  turned it into a colour. A reader can disagree with a threshold and see exactly where.
+  \item \textbf{The right scale for a socio-cultural question.} The science of Gab\`es is regional;
+  the lived experience of Gab\`es is local. The indicator translates one into the other, per
+  delegation, which is the scale at which people actually live and at which local decisions are
+  made.
+  \item \textbf{Two kinds of evidence in one frame.} A self-built, fully explicit indicator sits
+  beside an independently validated satellite instrument. The reader can compare a claim against an
+  observation.
+  \item \textbf{Honesty about uncertainty.} The project states --- in the report, in the data file and
+  in the interface --- that the model is a straight-line proxy that does not represent wind, sea
+  currents or terrain. Understating this would have been easy and would have made the map less
+  trustworthy, not more.
+  \item \textbf{Reusable and extensible.} The method is generic: any governorate, any set of mapped
+  sources, any theme, the same pipeline. The cost of adding a pressure --- the groundwater and
+  nitrate dimension shown in Figure~\ref{fig:nitrate}, for instance --- is a new entry in the data
+  file, not a new application.
+\end{enumerate}
+
+% =====================================================================
+\section{Limitations and honest positioning}
+\label{sec:limits}
+
+\noindent
+We consider the limitations part of the result:
+
+\begin{itemize}
+  \item \textbf{Straight-line geometry.} The model does not simulate wind direction, sea currents or
+  terrain. A delegation upwind and a delegation downwind at the same distance receive the same score.
+  \item \textbf{A proxy, not a measurement.} Distance stands in for exposure potential. It orders
+  delegations by proximity; it does not report a concentration.
+  \item \textbf{Uncalibrated thresholds.} The band edges are reasoned but not fitted (Section~\ref{sec:bands}).
+  A calibrated dispersion study of the Gulf of Gab\`es would allow them to be tested.
+  \item \textbf{Source-point approximation.} The outfall marker is a stand-in, not a surveyed pipe
+  position, and the oasis is represented by a single point; both are documented as such.
+  \item \textbf{A coastal-centred record.} The published literature concentrates on the coast, so the
+  ``health'' theme is deliberately coastal. This is a property of the evidence base, and it is stated
+  in the interface so that inland delegations are not silently penalised or silently cleared.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+This project turns the well-documented pollution problem of Gab\`es into a legible, per-delegation
+reading of industrial pressure, using free and open data and a method simple enough to be checked by
+hand. Its contribution is not a new sensor or a new model but a discipline: every colour on the map
+corresponds to a number, every number to a source, and every threshold to a stated reason.
+
+Three extensions follow naturally. First, replace the geometric bands with a calibrated dispersion
+model for the gulf and the coastal atmosphere, so the thresholds can be validated rather than
+reasoned. Second, extend the same pipeline to the groundwater and nitrate pressure shown in
+Figure~\ref{fig:nitrate}, adding the second, land-based dimension of the problem. Third, pair the
+satellite layer with a longer-term statistical product, so that persistent hotspots are separated
+from single-day events. The structure of the tool --- data files, explicit rules, open sources --- is
+designed to make each of these a change of inputs rather than a change of approach.
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
