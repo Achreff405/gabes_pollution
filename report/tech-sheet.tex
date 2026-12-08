@@ -1,0 +1,528 @@
+% ---------------------------------------------------------------------------
+% Technical sheet — Gabès Pollution Map
+% Compile with pdfLaTeX (e.g. on Overleaf). No bibliography required.
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1A1612}
+\definecolor{rust}{HTML}{8C2E1C}
+\definecolor{muted}{HTML}{5C5348}
+\definecolor{panel}{HTML}{F6F1E7}
+\definecolor{rule}{HTML}{D9CFC0}
+\definecolor{high}{HTML}{A33B2A}
+
+\color{ink}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{rust}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{rust}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{high},
+  backgroundcolor=\color{panel},
+  frame=single,
+  rulecolor=\color{rule},
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\newcommand{\codecaption}[1]{\par\vspace{-4pt}\noindent{\small\itshape\color{muted}#1}\par\vspace{2pt}}
+
+\newcommand{\titlebar}{%
+  \noindent\colorbox{panel}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep}%
+      \vspace{2pt}%
+      {\LARGE\bfseries Gab\`es Pollution Map}\\[2pt]
+      {\large\color{muted}Technical Sheet}\\[4pt]
+      {\small\color{muted}An interactive, distance-based pollution-pressure web map\\
+      for the Gab\`es governorate (Tunisia)}
+    \end{minipage}}%
+  \vspace{2pt}
+}
+
+\begin{document}
+
+\titlebar
+
+\section{Overview}
+
+The application is a \textbf{static, single-page web map} of the Gab\`es governorate. For each of
+the thirteen administrative delegations it computes a transparent pollution-pressure score from
+a \emph{measured straight-line distance} to a mapped source, and it can overlay NASA satellite
+imagery (Sentinel-5P TROPOMI) \emph{clipped to the delegation polygons}.
+
+The design goal was auditability: every colour on the map must trace back to a number, that
+number to a source coordinate, and that coordinate to a published reference. There is no
+backend, no database and no framework; the whole application is one HTML page, one JavaScript
+module and one stylesheet, plus four data files.
+
+\section{Technology stack}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Role} \\
+\midrule
+Build tool & Vite 6 & Dev server (native ES modules) and production bundling \\
+Language & Vanilla JavaScript & ES modules, top-level \code{await}; no React/Vue \\
+Mapping & Leaflet 1.9.4 & Rendering the map, the choropleth and the overlay panes \\
+Boundaries & \code{map-tunisia} 1.4.0 & Administrative polygons, derived from OpenStreetMap (ODbL) \\
+Satellite tiles & NASA GIBS (WMTS) & Keyless Sentinel-5P TROPOMI NO$_2$ / SO$_2$ daily tiles \\
+Base map & Esri ArcGIS (National Geographic) & Background reference tiles \\
+Styling & Plain CSS & A token-based design system; no CSS framework \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Repository structure}
+
+\begin{lstlisting}
+scp/
+|-- index.html                 single page (all markup)
+|-- package.json               dependencies + npm scripts
+|-- src/
+|   |-- main.js                the whole application logic
+|   `-- style.css              the whole design system
+|-- scripts/
+|   `-- extract-gabes.mjs      one-off Node script: raw data -> clean data
+`-- public/                    served as-is at the site root
+    |-- data/
+    |   |-- gabes-delegations.geojson   13 polygons + attributes
+    |   |-- gabes-cities.json           12 towns
+    |   |-- gabes-governorate.json      governorate summary
+    |   `-- pollution.json              the indicator model
+    `-- images/                the four groundwater figures
+\end{lstlisting}
+
+Files in \code{public/} are not processed by the bundler: they are copied verbatim and fetched
+at runtime by URL.
+
+\section{Data layer}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{File} & \textbf{Format} & \textbf{Origin and role} \\
+\midrule
+\code{gabes-delegations} & GeoJSON & 13 polygons, extracted from \code{map-tunisia}, filtered to \code{TN-81}; unit of analysis \\
+\code{gabes-cities} & JSON & 12 town points; orientation layer \\
+\code{gabes-governorate} & JSON & Population, area, ISO code; page header \\
+\code{pollution.json} & JSON & Hand-authored indicator model: themes, bands, per-delegation distances, sites, sources \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Offline data pipeline}
+
+\code{extract-gabes.mjs} is a Node script run once, not part of the site. It reads the
+country-wide data shipped inside \code{node_modules/map-tunisia/}, filters it to the Gab\`es
+governorate (\code{TN-81}), joins each polygon to its attribute row to attach label positions,
+and writes the three clean files into \code{public/data/}. This keeps data \emph{preparation}
+(offline) separate from the \emph{application} (browser), and means the site ships only the
+thirteen Gab\`es delegations rather than the whole country.
+
+\section{Application architecture}
+
+The code follows a \emph{state + render functions} pattern --- the same idea a framework
+formalises, implemented by hand.
+
+\begin{itemize}
+  \item \textbf{Single source of truth.} One object holds all mutable UI state.
+  \item \textbf{Parallel data loading.} All four files are fetched together with
+  \code{Promise.all} and top-level \code{await}.
+  \item \textbf{Render functions.} Each panel is rebuilt from state and data with
+  \code{replaceChildren} and \code{createElement}.
+  \item \textbf{Re-render on change.} An interaction mutates state, then calls the relevant
+  render functions. Leaflet does not repaint itself, so the polygon layer is refreshed with
+  \code{layer.setStyle(styleFeature)} after every state change.
+\end{itemize}
+
+\codecaption{State object and parallel data loading (main.js:31--43)}
+\begin{lstlisting}
+const state = {
+  theme: 'overall',
+  selectedId: null,
+  selectedSite: null,
+  satelliteOn: false,
+};
+
+const [boundaries, cities, governorate, pollution] = await Promise.all([
+  fetch('/data/gabes-delegations.geojson').then((response) => response.json()),
+  fetch('/data/gabes-cities.json').then((response) => response.json()),
+  fetch('/data/gabes-governorate.json').then((response) => response.json()),
+  fetch('/data/pollution.json').then((response) => response.json()),
+]);
+\end{lstlisting}
+
+\section{The indicator model}
+
+Every delegation carries a precomputed distance in kilometres to the relevant mapped source.
+Four small helper functions turn that distance into a level and a colour.
+
+\codecaption{Level table and helpers (main.js:5--74)}
+\begin{lstlisting}
+const LEVELS = [
+  { max: 0, label: 'Distant',    color: '#efe6d4' },
+  { max: 1, label: 'Peripheral', color: '#d4bc6a' },
+  { max: 2, label: 'Notable',    color: '#c47a3a' },
+  { max: 3, label: 'High',       color: '#a33b2a' },
+  { max: 4, label: 'Severe',     color: '#4e1e28' },
+];
+
+function levelFor(score) {          // score 0-4 -> { label, color }
+  return LEVELS.find((level) => score <= level.max) ?? LEVELS[0];
+}
+
+function themeOf() {                // the theme currently selected
+  return pollution.themes.find((theme) => theme.id === state.theme);
+}
+
+function distanceOf(id) {           // measured km for this delegation
+  return pollution.delegations[id]?.distance?.[state.theme] ?? null;
+}
+
+function scoreOf(id) {              // distance -> band index -> score
+  const d = distanceOf(id);
+  if (d == null) return 0;
+  const bands = themeOf().metric.thresholds;   // e.g. [5, 10, 20, 40]
+  const index = bands.findIndex((band) => d <= band);
+  return index === -1 ? 0 : 4 - index;         // first band -> highest score
+}
+\end{lstlisting}
+
+The bands are \textbf{data, not code}: they live in \code{pollution.json} as each theme's
+\code{metric.thresholds} array, so changing the model is a data edit. Five themes are defined
+(overall, air, sea and fishing, oasis and soil, health).
+
+\textbf{Worked example.} Ghanouch: 2.1\,km, bands \code{[5, 10, 20, 40]} $\rightarrow$ $2.1 \le 5$
+$\rightarrow$ index 0 $\rightarrow$ score 4 $\rightarrow$ colour \code{\#4e1e28} (Severe).
+
+\section{Function reference}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Function} & \textbf{Location} & \textbf{Purpose} \\
+\midrule
+\code{levelFor} & main.js:54--56 & Score (0--4) to label and colour \\
+\code{themeOf} & main.js:58--60 & The currently selected theme object \\
+\code{distanceOf} & main.js:62--64 & Measured km for a delegation, current theme \\
+\code{scoreOf} & main.js:68--74 & Distance to score via the theme's bands \\
+\code{styleFeature} & main.js:76--85 & Leaflet style callback, once per polygon \\
+\code{renderSites} & main.js:126--143 & Draw the source pins \\
+\code{renderThemes} & main.js:145--166 & Build the theme tabs \\
+\code{renderLegend} & main.js:168--187 & Build the colour scale \\
+\code{renderList} & main.js:189--205 & Sorted delegation list \\
+\code{selectDelegation} & main.js:207--216 & Select and zoom to a delegation \\
+\code{showDelegation} & main.js:218--231 & Fill the detail panel \\
+\code{selectSite} & main.js:233--245 & Fill the detail panel for a source \\
+\code{renderSources} & main.js:247--253 & Fill the footer \\
+\code{ringPath} & main.js:323--330 & One polygon ring to an SVG path \\
+\code{geometryPath} & main.js:332--335 & A geometry (Polygon/MultiPolygon) to a path \\
+\code{drawClip} & main.js:337--339 & Rebuild the SVG clip from all delegations \\
+\code{renderSatellite} & main.js:343--358 & Add or remove the TROPOMI tile layer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mapping layer}
+
+\subsection{Choropleth and styling}
+
+Styling is a \emph{function}: Leaflet calls \code{styleFeature} once per polygon. It also
+encodes the satellite behaviour --- when the overlay is on, \code{fillOpacity} drops to 0 so the
+imagery shows through.
+
+\codecaption{Style callback and the GeoJSON layer (main.js:76--98)}
+\begin{lstlisting}
+function styleFeature(feature) {
+  const selected = feature.properties.id === state.selectedId;
+  const level = levelFor(scoreOf(feature.properties.id));
+  return {
+    color: selected ? '#1c1915' : '#fffaf3',
+    weight: selected ? 2.4 : 1,
+    fillColor: level.color,
+    fillOpacity: state.satelliteOn ? 0 : 0.78,
+  };
+}
+
+const layer = L.geoJSON(boundaries, {
+  style: styleFeature,
+  onEachFeature(feature, leafletLayer) {
+    leafletLayer.on('click', () => selectDelegation(feature.properties.id));
+    leafletLayer.on('mouseover', () => {
+      if (feature.properties.id !== state.selectedId)
+        leafletLayer.setStyle({ weight: 2.2, color: '#1c1915' });
+    });
+    leafletLayer.on('mouseout', () => leafletLayer.setStyle(styleFeature(feature)));
+  },
+}).addTo(map);
+
+map.fitBounds(layer.getBounds(), { padding: [28, 28] });
+\end{lstlisting}
+
+\subsection{Rendering the list}
+
+The list is rebuilt from scratch on every change and sorted by score, so the most affected
+delegations always appear first.
+
+\codecaption{The delegation list (main.js:189--205)}
+\begin{lstlisting}
+function renderList() {
+  const features = [...boundaries.features]
+    .sort((a, b) => scoreOf(b.properties.id) - scoreOf(a.properties.id));
+  panel.list.replaceChildren(
+    ...features.map((feature) => {
+      const { id, name_fr: nameFr, name_ar: nameAr,
+              population_2024: population } = feature.properties;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = id === state.selectedId ? 'active' : '';
+      const level = levelFor(scoreOf(id));
+      button.innerHTML =
+        `<i class="dot" style="background:${level.color}"></i>
+         <span><b>${nameFr}</b><span class="name-ar">${nameAr}</span></span>
+         <span class="score-label">${level.label}<br>${population} people</span>`;
+      button.addEventListener('click', () => selectDelegation(id));
+      return button;
+    }),
+  );
+}
+\end{lstlisting}
+
+\subsection{Selection and detail panel}
+
+Selecting a delegation updates state, repaints the polygons, rebuilds the list, opens the
+detail panel and zooms to that polygon.
+
+\codecaption{Selection (main.js:207--231)}
+\begin{lstlisting}
+function selectDelegation(id) {
+  state.selectedId = id;
+  state.selectedSite = null;
+  layer.setStyle(styleFeature);
+  renderList();
+  showDelegation(id);
+  const feature = boundaries.features.find((item) => item.properties.id === id);
+  const bounds = L.geoJSON(feature).getBounds();
+  map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+}
+
+function showDelegation(id) {
+  const feature = boundaries.features.find((item) => item.properties.id === id);
+  const row = pollution.delegations[id];
+  const level = levelFor(scoreOf(id));
+  const distance = distanceOf(id);
+  panel.detail.hidden = false;
+  panel.detail.innerHTML = `
+    <p class="kind">${themeOf().label} &middot; ${level.label}</p>
+    <h2>${feature.properties.name_fr}</h2>
+    <p class="metric">${themeOf().metric.label}:
+      <b>${distance} ${themeOf().metric.unit}</b> &mdash;
+      ${level.label.toLowerCase()} band.</p>
+    <p>${row?.note ?? ''}</p>`;
+}
+\end{lstlisting}
+
+\section{Satellite overlay: clipped TROPOMI tiles}
+
+The requirement was that the satellite colour appear \emph{only inside} the delegation polygons
+while every other map element stays unchanged. The tiles come from NASA GIBS as WMTS, with no
+API key and a date slot in the URL, which turns the layer into a time slider:
+
+\begin{lstlisting}
+https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/
+  {layerId}/default/{date}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png
+\end{lstlisting}
+
+Two products are available: \code{TROPOMI\_L2\_Nitrogen\_Dioxide\_Tropospheric\_Column} (NO$_2$)
+and \code{TROPOMI\_L2\_Sulfur\_Dioxide\_Total\_Vertical\_Column} (SO$_2$). Because Leaflet has no
+built-in ``clip a raster to a polygon'', the masking is done manually.
+
+\subsection{The dedicated pane and the SVG clip}
+
+\codecaption{Pane, SVG clip path and the clip builder (main.js:302--341)}
+\begin{lstlisting}
+map.createPane('satellite');
+const satPane = map.getPane('satellite');
+satPane.style.zIndex = 390;              // above base tiles, below outlines
+satPane.style.pointerEvents = 'none';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const clipSvg = document.createElementNS(SVG_NS, 'svg');
+const clipShape = document.createElementNS(SVG_NS, 'clipPath');
+clipShape.setAttribute('id', 'delegation-clip');
+clipShape.setAttribute('clipPathUnits', 'userSpaceOnUse');
+const clipPath = document.createElementNS(SVG_NS, 'path');
+clipShape.append(clipPath);
+clipSvg.append(clipShape);
+map.getContainer().append(clipSvg);
+satPane.style.clipPath = 'url(#delegation-clip)';
+
+function ringPath(ring) {                // one ring -> "M x y L x y ... Z"
+  let d = '';
+  ring.forEach(([lng, lat], index) => {
+    const point = map.latLngToLayerPoint([lat, lng]);
+    d += `${index === 0 ? 'M' : 'L'}${Math.round(point.x)} ${Math.round(point.y)}`;
+  });
+  return `${d}Z`;
+}
+
+function geometryPath(geometry) {        // Polygon or MultiPolygon -> path
+  const polygons = geometry.type === 'Polygon'
+    ? [geometry.coordinates] : geometry.coordinates;
+  return polygons.map((polygon) => polygon.map(ringPath).join('')).join('');
+}
+
+function drawClip() {                     // union of all 13 delegations
+  clipPath.setAttribute('d',
+    boundaries.features.map((f) => geometryPath(f.geometry)).join(''));
+}
+drawClip();
+map.on('move zoomend resize viewreset', drawClip);
+\end{lstlisting}
+
+The clip path is written in the pane's own coordinates, which equal Leaflet layer points (the
+pane sits at the origin of the map pane), so tiles and clip stay aligned at every zoom and pan.
+\code{drawClip} is re-run on \code{move}, \code{zoomend}, \code{resize} and \code{viewreset}.
+
+\subsection{Building the tile layer}
+
+\codecaption{Config and layer construction (main.js:275--358)}
+\begin{lstlisting}
+const SAT = {
+  no2: { id: 'TROPOMI_L2_Nitrogen_Dioxide_Tropospheric_Column',
+         from: '2023-09-01', to: '2026-12-02', legend: '...NO2...png' },
+  so2: { id: 'TROPOMI_L2_Sulfur_Dioxide_Total_Vertical_Column',
+         from: '2018-05-07', to: '2026-11-12', legend: '...SO2...png' },
+};
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
+const satState = { choice: 'none', time: SAT.no2.to, opacity: 0.8 };
+let satLayer = null;
+
+function renderSatellite() {
+  if (satLayer) { map.removeLayer(satLayer); satLayer = null; }
+  state.satelliteOn = satState.choice !== 'none';
+  layer.setStyle(styleFeature);                 // fade the polygons
+  if (satState.choice === 'none') { satLegend.removeAttribute('src'); return; }
+  const cfg = SAT[satState.choice];
+  const url = `${GIBS}/${cfg.id}/default/${satState.time}`
+            + `/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`;
+  satLayer = L.tileLayer(url, {
+    pane: 'satellite',
+    maxNativeZoom: 6,          // upscale instead of requesting missing tiles
+    maxZoom: 16,
+    opacity: satState.opacity,
+    attribution: 'Sentinel-5P TROPOMI (ESA) &middot; NASA GIBS',
+  }).addTo(map);
+  satLegend.src = cfg.legend;
+}
+\end{lstlisting}
+
+Three controls drive the layer: a radio group (NO$_2$ / SO$_2$ / off), a date input, and an
+opacity range bound to \code{satLayer.setOpacity}. \code{maxNativeZoom: 6} makes Leaflet
+upscale existing imagery rather than request tiles that are not published --- visible as
+blockiness at high zoom, and stated openly in the on-page caption.
+
+\section{Styling and responsive design}
+
+The stylesheet is organised as a design system rather than a set of ad-hoc rules.
+
+\begin{itemize}
+  \item \textbf{Tokens.} A colour palette and a spacing scale (\code{--s1}\,\ldots\,\code{--s6})
+  are declared once and referenced everywhere, so the theme is changeable in one place.
+  \item \textbf{Layout.} One scrolling document; the map section is a CSS Grid with a
+  1.6\,fr / 1\,fr split between the map and its controls.
+  \item \textbf{Responsive.} A single breakpoint at 900\,px stacks the map above its controls
+  and scales the figures.
+  \item \textbf{Texture.} The paper background is an inline SVG \code{feTurbulence} data URI ---
+  no image file required.
+  \item \textbf{Library overrides.} Leaflet's default chrome is re-styled so the controls and
+  popups match the page.
+\end{itemize}
+
+\section{Accessibility}
+
+\begin{itemize}
+  \item Semantic landmarks (\code{main}, \code{header}, \code{section}, \code{footer}).
+  \item Theme tabs use \code{role="tablist"} / \code{role="tab"} with \code{aria-selected};
+  satellite radios use \code{role="radiogroup"}.
+  \item Every control has a visible label; every image has an \code{alt} attribute.
+  \item Show/hide uses the \code{hidden} attribute rather than CSS alone.
+  \item Interactive controls expose a \code{:focus-visible} outline; decorative graphics are
+  marked \code{aria-hidden}.
+\end{itemize}
+
+\section{Build and deployment}
+
+\begin{lstlisting}
+npm install       # install Leaflet + map-tunisia + Vite
+npm run extract   # regenerate public/data from map-tunisia (only if needed)
+npm run dev       # dev server with hot reload
+npm run build     # static output in dist/
+npm run preview   # serve the built dist/ locally
+\end{lstlisting}
+
+The build produces a purely static bundle that can be hosted on any static host. There is no
+server-side component to deploy.
+
+\section{Design decisions and limitations}
+
+\begin{itemize}
+  \item \textbf{No GIS server.} No GeoServer, MapServer, WMS/WFS or spatial database is used.
+  With thirteen fixed polygons and one hand-authored scoring file, shipping static GeoJSON is
+  simpler and faster than running a spatial server, which would add infrastructure with no
+  functional benefit.
+  \item \textbf{Straight-line distance only.} The model does not account for wind, sea currents
+  or terrain, and is therefore an exposure proxy rather than a measurement. This is documented
+  in the data file and on the page.
+  \item \textbf{Approximate source points.} The mapped coordinates are published reference
+  points, not surveyed positions.
+  \item \textbf{Satellite layer caveats.} TROPOMI has a coarse footprint (about
+  $5.5 \times 3.5$\,km) and the GIBS tiles are \emph{false-colour renders, not values}.
+  \item \textbf{Scope.} No backend, no user accounts and no automated test suite --- appropriate
+  for a static visualisation.
+\end{itemize}
+
+\section{Extending the application}
+
+Adding a new pressure source requires no JavaScript changes: add a coordinate entry to
+\code{sites} in \code{pollution.json}, add its per-delegation distances, and point a theme's
+\code{metric.sources} at it. The list, the legend and the colours all derive from that data.
+Scoring bands are changed the same way, by editing the \code{metric.thresholds} arrays.
+
+\end{document}
